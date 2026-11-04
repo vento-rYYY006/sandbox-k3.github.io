@@ -100,6 +100,17 @@ a{color:inherit}
 .g-ok .fill{background:#57A377}.g-warn .fill{background:#D9A62E}
 .g-alert .fill{background:#C9483C}.g-none .fill{background:var(--rule)}
 
+.past{margin-top:44px;border-top:2px solid var(--rule);padding-top:4px}
+.past summary{cursor:pointer;list-style:none;font-family:var(--mono);font-size:12px;letter-spacing:.14em;
+  color:var(--ink-mute);padding:12px 0;user-select:none}
+.past summary::-webkit-details-marker{display:none}
+.past summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .2s}
+.past[open] summary::before{transform:rotate(90deg)}
+.past summary span{margin-left:8px;opacity:.75}
+.past summary:hover,.past summary:focus{color:var(--ink)}
+.past .trip{opacity:.72}
+.past .trip-head .no{background:var(--ink-mute)}
+.past-hint{font-size:12px;color:var(--ink-mute);margin:0 0 4px}
 .note{font-size:13px;color:var(--ink-mute);margin-top:9px;padding-left:11px;border-left:2px solid var(--rule)}
 
 .err{background:#FFF1F0;border:1px solid #F0BDB8;color:#B3352C;padding:16px;margin:22px 0;border-radius:3px}
@@ -121,7 +132,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){.fill{transition:none}}
 @media print{
   body{background:#fff;font-size:11px;padding:0}
-  .backlink,.foot{display:none}
+  .backlink,.foot,.past{display:none}
   .board{background:#fff;border:1px solid #000;padding-top:10px}
   .board::after{display:none}
   .board h2,.brow .bname,.brow .bdate,.s-ok,.s-warn,.s-alert,.s-dim{color:#000}
@@ -146,6 +157,9 @@ a{color:inherit}
      free_until 無料キャンセル期限 "YYYY-MM-DD"。不明なら null
      open_on    予約開放日 "YYYY-MM-DD"。todo のときだけ効く。不要なら null
      price      総額。数字のみ(カンマ・円記号は入れない)。不明なら null
+     archived   遠征ごとに true を書くと「過去の遠征」に畳まれる。
+                書かなくても、最後のチェックアウト日を過ぎた遠征は自動で過去扱い。
+                過去の遠征は合計・発車標から外れる
      ================================================================== -->
 <script>
 const TRIPS = [
@@ -153,6 +167,7 @@ const TRIPS = [
   {
     no: "04",
     name: "SW遠征 大阪・東京",
+    archived: true,
     stays: [
       {
         hotel: "アパホテル〈淀屋橋駅前〉",
@@ -238,7 +253,100 @@ const TRIPS = [
         status: "done",
         free_until: "2027-04-30",
         open_on: null,
-        note: "予約済み。人形町から浅草線4駅・約8分。大江戸線で東京ドーム(春日)・神宮(青山一丁目)・六本木・新宿西口がすべて直通。東横INNは前日まで無料キャンセル。年末遠征でも同じ宿を使う。"
+        note: "予約済み。人形町から浅草線4駅・約8分。大江戸線で東京ドーム(春日)・神宮(青山一丁目)・六本木・新宿西口がすべて直通。東横INNは前日まで無料キャンセル。年末遠征でも同じ宿を使う。◆プランB(後半を甲子園)にするなら 5/1→5/3 の2泊に短縮する。期限までに判断。"
+      },
+      {
+        hotel: "東横INN(阪神野田駅近く)",
+        area: "大阪・野田",
+        in: "2027-05-03", out: "2027-05-04",
+        price: 21870,
+        site: "東横INN公式",
+        pay: "現地精算",
+        status: "hold",
+        free_until: null,
+        open_on: null,
+        note: "プランB用の押さえ。東京のイベント次第でA(東京のみ・4/29神宮)かB(5/3〜4甲子園DeNA戦)かを決める。阪神本線で甲子園まで急行15分ほど、大阪梅田へ1駅。5/4は試合後に大阪駅からサンダーバードで帰宅。Aに決めたらキャンセル。店舗名と泊数(チェックイン・アウト日)は予約メールで確認して直すこと。"
+      }
+    ]
+  },
+
+  {
+    no: "未採番",
+    name: "デレミリ合同 CLASH M@TCH 名古屋",
+    stays: [
+      {
+        hotel: "ホテルルートイン一宮駅前",
+        area: "愛知・一宮",
+        in: "2027-02-27", out: "2027-03-01",
+        price: 14950,
+        site: "要記入",
+        pay: "要記入",
+        status: "done",
+        free_until: null,
+        open_on: null,
+        note: "2泊連泊・朝食と大浴場付き。IGアリーナ両日(2/27・2/28、17時開演)参加用。JR快速で名古屋まで10分台。チケット抽選次第なので、外れたら期限内にキャンセル。3/1は朝に帰って午後から仕事。交通は高速バス基本、天候不安なら鉄道。"
+      }
+    ]
+  },
+
+  {
+    no: "未採番",
+    name: "ミリオン10周年 東京ドーム・横浜",
+    stays: [
+      {
+        hotel: "東横INN川崎駅前市役所通",
+        area: "川崎",
+        in: "2027-06-25", out: "2027-06-28",
+        price: 29830,
+        site: "東横INN公式",
+        pay: "現地精算",
+        status: "done",
+        free_until: "2027-06-24",
+        open_on: null,
+        note: "3連泊。6/25(金)は東京ドーム 巨人-阪神のナイター→水道橋から御茶ノ水・東京経由で約40分(試合後は1時間見込み)。金曜は午後休で出発、荷物は東京駅のロッカーに入れて試合後に回収。Kアリーナ横浜(6/26・27)へは川崎→横浜がJR東海道線で7分。月曜朝に帰宅(午前休なら東京9時台前半のはくたか)。ライブ落選でも6/25〜27は東京ドームの巨人-阪神3連戦に振り替え可。"
+      }
+    ]
+  },
+
+  {
+    no: "未採番",
+    name: "お盆遠征 大阪・東京",
+    stays: [
+      {
+        hotel: "アパホテル〈天満橋駅前〉",
+        area: "大阪・天満橋",
+        in: "2027-08-11", out: "2027-08-13",
+        price: 12500,
+        site: "アパ直",
+        pay: "要記入",
+        status: "done",
+        free_until: null,
+        open_on: null,
+        note: "大浴場あり。8/11(祝)・12 京セラドームの中日戦用。京セラへは谷町線→谷町六丁目で長堀鶴見緑地線、25分ほど。天神橋筋商店街・京阪シティモールでご飯に困らない。8/13朝は京阪で淀屋橋→御堂筋線で新大阪。大浴場の閉場時刻を確認。キャンセル規定は予約メールで確認して埋める。"
+      },
+      {
+        hotel: "アパホテルプライド〈赤坂国会議事堂前〉",
+        area: "東京・永田町",
+        in: "2027-08-13", out: "2027-08-15",
+        price: 21200,
+        site: "アパ直",
+        pay: "要記入",
+        status: "hold",
+        free_until: null,
+        open_on: null,
+        note: "【アパSP】エコ連泊素泊まり。確定したら status を done に。最上階に露天風呂付き大浴殿。国会議事堂前(丸ノ内線)で東京駅へ6分、溜池山王(銀座線)で渋谷のキングオブコント準々決勝へ8分。8/14コミケは渋谷で埼京線→りんかい線直通、または永田町から有楽町線で新木場。周りは官庁街なので夜は赤坂見附か渋谷で食べる。"
+      },
+      {
+        hotel: "東横INN東京駅新大橋前",
+        area: "東京・浜町",
+        in: "2027-08-13", out: "2027-08-15",
+        price: 20045,
+        site: "東横INN公式",
+        pay: "現地精算",
+        status: "done",
+        free_until: "2027-08-12",
+        open_on: null,
+        note: "◆プライドが確定したらキャンセルする控え(重複のため合計金額に二重計上されている)。浜町駅徒歩2分、東京駅八重洲から無料送迎あり。"
       }
     ]
   },
@@ -299,7 +407,8 @@ const ALERT = {
     <p><code>free_until</code> に無料キャンセル期限を <code>"2026-12-25"</code> の形式で入れると残日数ゲージが動きます。<code>todo</code> の宿に <code>open_on</code>(予約開放日)を入れると、そこまでのカウントダウンに切り替わります。</p>
     <p>並び順はチェックイン日の昇順に自動でソートされます。配列に書く順番は気にしなくて構いません。</p>
     <p>カンマの打ち忘れなどで配列が壊れると赤いエラー枠が出ます。表示された内容をそのまま直せば復旧します。</p>
-    <p>遠征が終わったら、その宿の知見を記録帳の横断台帳(<code>#ledger-hotel</code>)へ転記して、この控えからは削除します。</p>
+    <p>最後のチェックアウト日を過ぎた遠征は、自動で下の「過去の遠征」に畳まれます(合計・発車標からも外れる)。日付前に畳みたいときは遠征に <code>archived: true</code> を書きます。</p>
+    <p>宿の知見を記録帳の横断台帳(<code>#ledger-hotel</code>)へ転記したら、この控えからは削除してかまいません。</p>
   </div>
 
 </div>
@@ -348,8 +457,12 @@ const ALERT = {
     TRIPS.forEach(t => t.stays.sort((a,b) => d(a.in) - d(b.in)));
     TRIPS.sort((a,b) => d(a.stays[0].in) - d(b.stays[0].in));
 
+    const isPast = t => t.archived === true || d(t.stays[t.stays.length-1].out) < today;
+    const ACTIVE = TRIPS.filter(t => !isPast(t));
+    const PAST   = TRIPS.filter(isPast).reverse();
+
     const all = [];
-    TRIPS.forEach(t => t.stays.forEach(s => all.push(s)));
+    ACTIVE.forEach(t => t.stays.forEach(s => all.push(s)));
 
     const total   = all.reduce((n,s) => n + (s.price||0), 0);
     const nightsN = all.reduce((n,s) => n + nights(s.in,s.out), 0);
@@ -361,7 +474,7 @@ const ALERT = {
       "UPDATED " + ts.getFullYear() + "-" + String(ts.getMonth()+1).padStart(2,"0") + "-" + String(ts.getDate()).padStart(2,"0");
 
     let html = '<div class="summary">'
-      + '<div><span class="k">遠征</span><span class="v">' + TRIPS.length + '<small> 件</small></span></div>'
+      + '<div><span class="k">これからの遠征</span><span class="v">' + ACTIVE.length + '<small> 件</small></span></div>'
       + '<div><span class="k">宿泊</span><span class="v">' + nightsN + '<small> 泊 / ' + all.length + '件</small></span></div>'
       + '<div><span class="k">宿泊費 合計</span><span class="v">' + yen(total) + '</span></div>'
       + '<div><span class="k">未予約</span><span class="v">' + todoN + '<small> 件</small></span></div>'
@@ -403,7 +516,7 @@ const ALERT = {
       html += '</div>';
     }
 
-    html += TRIPS.map(function(t){
+    function renderTrip(t, past){
       const tot = t.stays.reduce((n,s) => n + (s.price||0), 0);
       const nn  = t.stays.reduce((n,s) => n + nights(s.in,s.out), 0);
       const first = t.stays[0], last = t.stays[t.stays.length-1];
@@ -413,7 +526,10 @@ const ALERT = {
         const n = nights(s.in, s.out);
         const u = urgency(s);
         let gauge;
-        if (s.status === "fixed"){
+        if (past){
+          gauge = '<div class="gauge g-none"><div class="gauge-lab"><span>宿泊済み</span></div>'
+                + '<div class="track"><div class="fill" data-w="100"></div></div></div>';
+        } else if (s.status === "fixed"){
           gauge = '<div class="gauge g-none"><div class="gauge-lab"><span>キャンセル不可</span></div>'
                 + '<div class="track"><div class="fill" data-w="100"></div></div></div>';
         } else if (u.mode === "open"){
@@ -440,7 +556,7 @@ const ALERT = {
              + '<span class="nights">' + n + '泊</span>'
              + '<span class="hotel">' + esc(s.hotel) + '</span>' + money + '</div>'
              + '<div class="stay-dates">' + md(s.in) + '(' + wd(s.in) + ') → ' + md(s.out) + '(' + wd(s.out) + ')　' + esc(s.area) + '</div>'
-             + '<div class="chips"><span class="chip ' + s.status + '">' + (LABEL[s.status] || esc(s.status)) + '</span>'
+             + '<div class="chips"><span class="chip ' + (past ? "" : s.status) + '">' + (past ? "宿泊済" : (LABEL[s.status] || esc(s.status))) + '</span>'
              + '<span class="chip">' + esc(s.site) + '</span>'
              + '<span class="chip">' + esc(s.pay) + '</span></div>'
              + gauge
@@ -454,7 +570,18 @@ const ALERT = {
            + '<span class="span">' + md(first.in) + ' → ' + md(last.out) + '　' + nn + '泊</span>'
            + '<span class="tot">' + (tot ? yen(tot) : "—") + avg + '</span>'
            + '</div>' + rows + '</div>';
-    }).join("");
+    }
+
+    html += ACTIVE.length ? ACTIVE.map(t => renderTrip(t, false)).join("")
+                          : '<p class="note">これからの遠征はありません。</p>';
+
+    if (PAST.length){
+      const pn = PAST.reduce((n,t) => n + t.stays.reduce((m,s) => m + nights(s.in,s.out), 0), 0);
+      html += '<details class="past"><summary>過去の遠征 <span>' + PAST.length + '件 / ' + pn + '泊</span></summary>'
+            + '<p class="past-hint">記録帳の横断台帳(#ledger-hotel)へ転記したら、TRIPS から削除してかまいません。</p>'
+            + PAST.map(t => renderTrip(t, true)).join("")
+            + '</details>';
+    }
 
     app.innerHTML = html;
     requestAnimationFrame(function(){
